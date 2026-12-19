@@ -8,7 +8,7 @@
 <meta name="description" content="A duel of mages for 2 to 10 friends. Download for Windows and Android.">
 <!--
   The download page, published to the releases repo's GitHub Pages by .github/workflows/release.yml
-  (0.1.1 and December 18, 2026 are filled in then). It also opens invites: the app shares links like
+  (0.1.2 and December 19, 2026 are filled in then). It also opens invites: the app shares links like
   https://…/#ac1… ; this page opens the app on that game, or offers the download.
 -->
 <style>
@@ -43,8 +43,9 @@
 
   <section class="panel invite" id="invite" hidden data-testid="invite">
     <h2>You're invited to a game</h2>
-    <p>Open it in Arcane Balls. Don't have the game yet? Install it below, then tap this link again.</p>
+    <p id="invite-text">Open it in Arcane Balls, or play right in your browser. Don't have the app yet? Install it below, then tap this link again.</p>
     <a class="btn" id="open-app" href="#" data-testid="open-app">Open in Arcane Balls</a>
+    <a class="btn" id="open-web" href="play/" data-testid="open-web">Play in your browser</a>
     <button class="btn ghost" id="copy-ticket" type="button" data-testid="copy-ticket">Copy the ticket</button>
     <p class="muted" id="copied" hidden>Copied. In the game, paste it under "Join a game".</p>
   </section>
@@ -57,6 +58,15 @@
       <ol class="muted">
         <li>Open the downloaded file.</li>
         <li>If Windows says it protected your PC: <b>More info</b>, then <b>Run anyway</b>. (The game is not signed by a paid certificate.)</li>
+      </ol>
+    </section>
+    <section class="panel" id="web" data-testid="web">
+      <h2>iPhone, iPad, or any browser</h2>
+      <p class="muted">No download: the game runs in your browser, with the same games and friends as the apps.</p>
+      <a class="btn" id="play-web" href="play/" data-testid="play-web">Play in your browser</a>
+      <ol class="muted">
+        <li>iPhone and iPad: in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. Open the game from there: it keeps your player and your stats.</li>
+        <li>When you host, keep the game open on screen: your friends play through it.</li>
       </ol>
     </section>
     <section class="panel" id="android" data-testid="android">
@@ -72,11 +82,11 @@
 
   <section class="panel">
     <h2>Playing with friends</h2>
-    <p>One player hosts a game and shares the invite link or QR code; the others open it. No account and no server: the games run on your devices.</p>
+    <p>One player hosts a game and shares the invite link or QR code; the others open it, in the app or in the browser. No account and no server: the games run on your devices.</p>
     <p class="muted">The game updates itself: when a new version is out, it offers it on the home screen.</p>
   </section>
 
-  <footer>Version <span id="version" data-testid="version">0.1.1</span>, released <span id="date">December 18, 2026</span>.
+  <footer>Version <span id="version" data-testid="version">0.1.2</span>, released <span id="date">December 19, 2026</span>.
     <a href="https://github.com/rddery/arcane-circle-releases/releases" style="color:inherit">All versions</a></footer>
 </main>
 <script>
@@ -95,6 +105,8 @@
   const windows = /Windows/i.test(navigator.userAgent);
   if (android) document.getElementById('android').classList.add('mine');
   if (windows) document.getElementById('windows').classList.add('mine');
+  const apple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (apple || (!android && !windows)) document.getElementById('web').classList.add('mine');
 
   const ticket = /^#(ac1[A-Za-z0-9_-]{40,})\/?$/.exec(decodeURIComponent(location.hash))?.[1];
   if (ticket) {
@@ -106,6 +118,13 @@
       : `arcane://join/${ticket}`;
     const a = document.getElementById('open-app');
     a.href = open;
+    // The web version opens on the same game.
+    document.getElementById('open-web').href = `play/#${ticket}`;
+    // iPhones have no app: the browser is the way in.
+    if (apple) {
+      a.hidden = true;
+      document.getElementById('invite-text').textContent = 'Tap below to play right in your browser. For next time, add the game to your Home Screen (see below).';
+    }
     document.getElementById('copy-ticket').onclick = () =>
       navigator.clipboard.writeText(ticket).then(() => { document.getElementById('copied').hidden = false; });
   }
